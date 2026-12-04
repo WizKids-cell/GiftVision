@@ -1,13 +1,11 @@
-
-from base_plugin import BasePlugin, MenuItemData, MenuItemType
-from ui.alert import AlertDialogBuilder
-from client_utils import get_last_fragment
+from base_plugin import BasePlugin
+from ui.settings import Header, Divider, Text
 
 __id__ = "giftvision"
 __name__ = "GiftVision"
 __description__ = "Visual Gifts and NFT preview"
 __author__ = "WizKids-cell"
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -16,110 +14,80 @@ __category__ = ["appearance", "fun"]
 
 class GiftVisionPlugin(BasePlugin):
 
-    def on_plugin_load(self):
-        self.logger.info("GiftVision loaded")
+    def create_settings(self):
+        return [
+            Header(text="🎁 GiftVision"),
 
-        self.add_menu_item(
-            MenuItemData(
-                menu_type=MenuItemType.MAIN_MENU,
-                text="GiftVision",
-                subtext="Визуальные подарки и NFT",
-                on_click=self.open_menu,
-                priority=10,
-            )
-        )
+            Text(
+                text="🎁 Каталог подарков",
+                subtext="Открыть демонстрационный каталог",
+                create_sub_fragment=self.catalog_page,
+            ),
 
-    def open_menu(self, context):
-        self.show_dialog(
-            "🎁 GiftVision",
-            [
-                "🎁 Каталог подарков",
-                "💎 NFT-превью",
-                "ℹ️ О плагине",
-            ],
-            self.menu_selected,
-        )
+            Text(
+                text="💎 NFT-превью",
+                subtext="Демонстрационные NFT",
+                create_sub_fragment=self.nft_page,
+            ),
 
-    def show_dialog(self, title, items, callback):
-        fragment = get_last_fragment()
+            Divider(text="Информация"),
 
-        if not fragment:
-            self.logger.warning("No active fragment")
-            return
-
-        activity = fragment.getParentActivity()
-
-        if not activity:
-            self.logger.warning("No active activity")
-            return
-
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(title)
-        builder.set_items(items, callback)
-        builder.set_negative_button(
-            "Закрыть",
-            lambda b, w: b.dismiss()
-        )
-        builder.show()
-
-    def menu_selected(self, builder, index):
-        builder.dismiss()
-
-        if index == 0:
-            self.show_dialog(
-                "🎁 Каталог подарков",
-                [
-                    "⭐ Звёздный подарок — демо",
-                    "🌹 Роза — демо",
-                    "💎 Кристалл — демо",
-                ],
-                self.preview_selected,
-            )
-
-        elif index == 1:
-            self.show_info(
-                "💎 NFT-превью",
-                "Здесь будут отображаться демонстрационные "
-                "NFT-превью. Это не реальные NFT."
-            )
-
-        elif index == 2:
-            self.show_info(
-                "GiftVision 1.1.0",
-                "Каталог визуальных подарков и NFT-превью."
-            )
-
-    def preview_selected(self, builder, index):
-        builder.dismiss()
-
-        names = [
-            "Звёздный подарок",
-            "Роза",
-            "Кристалл",
+            Text(
+                text="О GiftVision",
+                subtext="Версия 1.2.0",
+                create_sub_fragment=self.about_page,
+            ),
         ]
 
-        self.show_info(
-            "🎁 " + names[index],
-            "Это демонстрационное превью подарка. "
-            "Реальная отправка подарка пока не поддерживается."
-        )
+    def catalog_page(self):
+        return [
+            Header(text="🎁 Каталог подарков"),
 
-    def show_info(self, title, message):
-        fragment = get_last_fragment()
+            Text(
+                text="⭐ Звёздный подарок",
+                subtext="Демонстрационное превью",
+            ),
 
-        if not fragment:
-            return
+            Text(
+                text="🌹 Роза",
+                subtext="Демонстрационное превью",
+            ),
 
-        activity = fragment.getParentActivity()
+            Text(
+                text="💎 Кристалл",
+                subtext="Демонстрационное превью",
+            ),
 
-        if not activity:
-            return
+            Divider(),
 
-        builder = AlertDialogBuilder(activity)
-        builder.set_title(title)
-        builder.set_message(message)
-        builder.set_positive_button(
-            "Понятно",
-            lambda b, w: b.dismiss()
-        )
-        builder.show()
+            Text(
+                text="Все элементы каталога являются демонстрационными."
+            ),
+        ]
+
+    def nft_page(self):
+        return [
+            Header(text="💎 NFT-превью"),
+
+            Text(
+                text="Коллекция GiftVision",
+                subtext="Раздел демонстрационных NFT",
+            ),
+
+            Text(
+                text="Реальные NFT здесь пока не отображаются."
+            ),
+        ]
+
+    def about_page(self):
+        return [
+            Header(text="GiftVision 1.2.0"),
+
+            Text(
+                text="Визуальные подарки и NFT-превью."
+            ),
+
+            Text(
+                text="Разработчик: WizKids-cell"
+            ),
+        ]
