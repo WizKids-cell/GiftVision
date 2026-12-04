@@ -1,15 +1,139 @@
+
 from base_plugin import BasePlugin
-from ui.settings import Header, Divider, Text
+from android.view import Gravity
+from android.widget import LinearLayout, TextView
+from android.view.animation import ScaleAnimation, Animation
+from org.telegram.messenger import AndroidUtilities
+from org.telegram.ui.Components import LayoutHelper
+from ui.settings import (
+    Header,
+    Divider,
+    Text,
+    Custom,
+    SimpleSettingFactory,
+)
 
 __id__ = "giftvision"
 __name__ = "GiftVision"
 __description__ = "Visual Gifts and NFT preview"
 __author__ = "WizKids-cell"
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "fun"]
+
+
+def make_gift_factory(emoji, title, description):
+
+    def create_view(
+        context,
+        list_view,
+        current_account,
+        class_guid,
+        resources_provider
+    ):
+        root = LinearLayout(context)
+        root.setOrientation(LinearLayout.HORIZONTAL)
+        root.setGravity(Gravity.CENTER_VERTICAL)
+
+        root.setPadding(
+            AndroidUtilities.dp(16),
+            AndroidUtilities.dp(14),
+            AndroidUtilities.dp(16),
+            AndroidUtilities.dp(14)
+        )
+
+        icon = TextView(context)
+        icon.setText(emoji)
+        icon.setTextSize(34)
+        icon.setGravity(Gravity.CENTER)
+
+        root.addView(
+            icon,
+            LayoutHelper.createLinear(
+                AndroidUtilities.dp(65),
+                AndroidUtilities.dp(60)
+            )
+        )
+
+        content = LinearLayout(context)
+        content.setOrientation(LinearLayout.VERTICAL)
+
+        name = TextView(context)
+        name.setText(title)
+        name.setTextSize(17)
+        name.setTextColor(0xFF202124)
+
+        subtitle = TextView(context)
+        subtitle.setText(description)
+        subtitle.setTextSize(13)
+        subtitle.setTextColor(0xFF808080)
+
+        content.addView(name)
+        content.addView(subtitle)
+
+        root.addView(
+            content,
+            LayoutHelper.createLinear(
+                LayoutHelper.WRAP_CONTENT,
+                LayoutHelper.WRAP_CONTENT
+            )
+        )
+
+        root.setMinimumHeight(AndroidUtilities.dp(82))
+        return root
+
+    def bind_view(view, item, divider, adapter, list_view):
+        pass
+
+    def on_click(plugin, item, view):
+        animation = ScaleAnimation(
+            1.0, 1.07,
+            1.0, 1.07,
+            Animation.RELATIVE_TO_SELF, 0.5,
+            Animation.RELATIVE_TO_SELF, 0.5
+        )
+
+        animation.setDuration(150)
+        animation.setRepeatCount(1)
+        animation.setRepeatMode(Animation.REVERSE)
+
+        view.startAnimation(animation)
+        plugin.logger.info("Gift selected: " + title)
+
+    return SimpleSettingFactory(
+        create_view,
+        bind_view,
+        is_clickable=True,
+        is_shadow=False,
+        on_click=on_click
+    )
+
+
+STAR_FACTORY = make_gift_factory(
+    "⭐",
+    "Звёздный подарок",
+    "Редкий коллекционный подарок"
+)
+
+ROSE_FACTORY = make_gift_factory(
+    "🌹",
+    "Роза",
+    "Классический подарок"
+)
+
+DIAMOND_FACTORY = make_gift_factory(
+    "💎",
+    "Кристалл",
+    "Элегантный подарок"
+)
+
+ROCKET_FACTORY = make_gift_factory(
+    "🚀",
+    "Ракета",
+    "Особенный подарок"
+)
 
 
 class GiftVisionPlugin(BasePlugin):
@@ -20,74 +144,56 @@ class GiftVisionPlugin(BasePlugin):
 
             Text(
                 text="🎁 Каталог подарков",
-                subtext="Открыть демонстрационный каталог",
-                create_sub_fragment=self.catalog_page,
+                subtext="Открыть визуальную коллекцию",
+                create_sub_fragment=self.catalog_page
             ),
 
             Text(
                 text="💎 NFT-превью",
-                subtext="Демонстрационные NFT",
-                create_sub_fragment=self.nft_page,
+                subtext="Демонстрационная коллекция",
+                create_sub_fragment=self.nft_page
             ),
 
             Divider(text="Информация"),
 
             Text(
                 text="О GiftVision",
-                subtext="Версия 1.2.0",
-                create_sub_fragment=self.about_page,
-            ),
+                subtext="Версия 1.3.0",
+                create_sub_fragment=self.about_page
+            )
         ]
 
     def catalog_page(self):
         return [
-            Header(text="🎁 Каталог подарков"),
+            Header(text="🎁 Коллекция GiftVision"),
 
-            Text(
-                text="⭐ Звёздный подарок",
-                subtext="Демонстрационное превью",
-            ),
+            Custom(factory=STAR_FACTORY.instance.java),
+            Custom(factory=ROSE_FACTORY.instance.java),
+            Custom(factory=DIAMOND_FACTORY.instance.java),
+            Custom(factory=ROCKET_FACTORY.instance.java),
 
-            Text(
-                text="🌹 Роза",
-                subtext="Демонстрационное превью",
-            ),
-
-            Text(
-                text="💎 Кристалл",
-                subtext="Демонстрационное превью",
-            ),
-
-            Divider(),
-
-            Text(
-                text="Все элементы каталога являются демонстрационными."
-            ),
+            Divider(text="Демонстрационные подарки")
         ]
 
     def nft_page(self):
         return [
             Header(text="💎 NFT-превью"),
-
             Text(
                 text="Коллекция GiftVision",
-                subtext="Раздел демонстрационных NFT",
+                subtext="Демонстрационный раздел"
             ),
-
             Text(
-                text="Реальные NFT здесь пока не отображаются."
-            ),
+                text="Реальные NFT пока не отображаются."
+            )
         ]
 
     def about_page(self):
         return [
-            Header(text="GiftVision 1.2.0"),
-
+            Header(text="GiftVision 1.3.0"),
             Text(
                 text="Визуальные подарки и NFT-превью."
             ),
-
             Text(
                 text="Разработчик: WizKids-cell"
-            ),
+            )
         ]
