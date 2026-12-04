@@ -1,8 +1,24 @@
+
 {
   "schema": 1,
   "name": "GiftVision",
   "description": "Visual Gifts and NFT for exteraGram",
   "author": "WizKids-cell",
   "homepage": "https://github.com/WizKids-cell/GiftVision",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "giftvision",
+      "name": "GiftVision",
+      "description": "Visual Gifts and NFT preview",
+      "author": "WizKids-cell",
+      "version": "1.0.0",
+      "icon": "exteraPlugins/1",
+      "app_version": ">=12.5.1",
+      "sdk_version": ">=1.4.4.3",
+      "category": ["appearance", "fun"],
+      "file": "plugins/giftvision/plugins/giftvision/giftvision.plugin",
+      "sha256": "c2102a4de03c9379de3d044c99e8a9b3767a5c0f72468c73c2b7aabe7cb0d376",
+      "size": 413
+    }
+  ]
 }
