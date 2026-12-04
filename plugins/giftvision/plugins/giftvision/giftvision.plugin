@@ -1,15 +1,104 @@
 from base_plugin import BasePlugin
-from ui.settings import Header, Divider, Text
+from android.view import Gravity
+from android.widget import LinearLayout, TextView
+from android.graphics import Color
+from android.graphics.drawable import GradientDrawable
+from org.telegram.messenger import AndroidUtilities
+from org.telegram.ui.Components import LayoutHelper
+from ui.settings import Header, Divider, Text, Custom, SimpleSettingFactory
 
 __id__ = "giftvision"
 __name__ = "GiftVision"
 __description__ = "Visual Gifts and NFT preview"
 __author__ = "WizKids-cell"
-__version__ = "1.3.2"
+__version__ = "1.3.3"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "fun"]
+
+
+def create_gift_card(context, list_view, current_account, class_guid, resources_provider):
+    card = LinearLayout(context)
+    card.setOrientation(LinearLayout.VERTICAL)
+    card.setGravity(Gravity.CENTER_VERTICAL)
+    card.setPadding(
+        AndroidUtilities.dp(18),
+        AndroidUtilities.dp(16),
+        AndroidUtilities.dp(18),
+        AndroidUtilities.dp(16)
+    )
+
+    background = GradientDrawable()
+    background.setColor(Color.parseColor("#29233D"))
+    background.setCornerRadius(AndroidUtilities.dp(16))
+    background.setStroke(
+        AndroidUtilities.dp(1),
+        Color.parseColor("#8B72C7")
+    )
+    card.setBackground(background)
+
+    emoji = TextView(context)
+    emoji.setTextSize(32)
+    emoji.setTextColor(Color.WHITE)
+
+    title = TextView(context)
+    title.setTextSize(19)
+    title.setTextColor(Color.WHITE)
+
+    description = TextView(context)
+    description.setTextSize(14)
+    description.setTextColor(Color.parseColor("#D4CBE8"))
+
+    rarity = TextView(context)
+    rarity.setTextSize(12)
+    rarity.setTextColor(Color.parseColor("#D8B9FF"))
+
+    card.addView(
+        emoji,
+        LayoutHelper.createLinear(
+            LayoutHelper.WRAP_CONTENT,
+            LayoutHelper.WRAP_CONTENT
+        )
+    )
+    card.addView(
+        title,
+        LayoutHelper.createLinear(
+            LayoutHelper.WRAP_CONTENT,
+            LayoutHelper.WRAP_CONTENT
+        )
+    )
+    card.addView(
+        description,
+        LayoutHelper.createLinear(
+            LayoutHelper.WRAP_CONTENT,
+            LayoutHelper.WRAP_CONTENT
+        )
+    )
+    card.addView(
+        rarity,
+        LayoutHelper.createLinear(
+            LayoutHelper.WRAP_CONTENT,
+            LayoutHelper.WRAP_CONTENT
+        )
+    )
+
+    return card
+
+
+def bind_gift_card(view, item, divider, adapter, list_view):
+    view.getChildAt(0).setText("⭐")
+    view.getChildAt(1).setText("Звёздный подарок")
+    view.getChildAt(2).setText("Редкий коллекционный подарок")
+    view.getChildAt(3).setText("✦ ЛЕГЕНДАРНЫЙ")
+
+
+GIFT_CARD_FACTORY = SimpleSettingFactory(
+    create_gift_card,
+    bind_gift_card,
+    is_clickable=False,
+    is_shadow=False
+)
 
 
 class GiftVisionPlugin(BasePlugin):
@@ -34,7 +123,7 @@ class GiftVisionPlugin(BasePlugin):
 
             Text(
                 text="О GiftVision",
-                subtext="Версия 1.3.2",
+                subtext="Версия 1.3.3",
                 create_sub_fragment=self.about_page
             )
         ]
@@ -42,28 +131,8 @@ class GiftVisionPlugin(BasePlugin):
     def catalog_page(self):
         return [
             Header(text="🎁 Коллекция GiftVision"),
-
-            Text(
-                text="⭐ Звёздный подарок",
-                subtext="Редкий коллекционный подарок"
-            ),
-
-            Text(
-                text="🌹 Роза",
-                subtext="Классический подарок"
-            ),
-
-            Text(
-                text="💎 Кристалл",
-                subtext="Элегантный подарок"
-            ),
-
-            Text(
-                text="🚀 Ракета",
-                subtext="Особенный подарок"
-            ),
-
-            Divider(text="Демонстрационные подарки")
+            Custom(factory=GIFT_CARD_FACTORY.instance.java),
+            Divider(text="Первая визуальная карточка")
         ]
 
     def nft_page(self):
@@ -73,18 +142,12 @@ class GiftVisionPlugin(BasePlugin):
                 text="Коллекция GiftVision",
                 subtext="Демонстрационный раздел"
             ),
-            Text(
-                text="Реальные NFT пока не отображаются."
-            )
+            Text(text="Реальные NFT пока не отображаются.")
         ]
 
     def about_page(self):
         return [
-            Header(text="GiftVision 1.3.2"),
-            Text(
-                text="Визуальные подарки и NFT-превью."
-            ),
-            Text(
-                text="Разработчик: WizKids-cell"
-            )
+            Header(text="GiftVision 1.3.3"),
+            Text(text="Визуальные подарки и NFT-превью."),
+            Text(text="Разработчик: WizKids-cell")
         ]
