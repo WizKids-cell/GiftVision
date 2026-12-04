@@ -1,3 +1,4 @@
+
 {
     "schema": 1,
     "name": "GiftVision",
@@ -19,8 +20,8 @@
                 "fun"
             ],
             "file": "plugins/giftvision/plugins/giftvision/giftvision.plugin",
-            "sha256": "b3425355a6cd1b8a87f1534be1e30e8145408ed6116c30f76e5d1198f86f1e02",
-            "size": 2124
+            "sha256": "1ada0f19626abcf3003c735493ee16d8dfc5aedd518d2daa038c4bb6a4baaa40",
+            "size": 2125
         }
     ]
 }
