@@ -1,3 +1,4 @@
+
 {
   "schema": 1,
   "name": "GiftVision",
@@ -10,7 +11,7 @@
       "name": "GiftVision",
       "description": "Visual Gifts and NFT preview",
       "author": "WizKids-cell",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "icon": "exteraPlugins/1",
       "app_version": ">=12.5.1",
       "sdk_version": ">=1.4.4.3",
@@ -19,8 +20,8 @@
         "fun"
       ],
       "file": "plugins/giftvision/plugins/giftvision/giftvision.plugin",
-      "sha256": "586c0cd30fb8bc9e7e50ef91aa3e5b7726782509b9f0a163f806d0232bf180e5",
-      "size": 2614
+      "sha256": "e78deae95593ade3380cf87e826afb0c1c0c0ecdb316e54b0fdb7cecac150f5b",
+      "size": 5257
     }
   ]
 }
